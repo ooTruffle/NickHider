@@ -11,11 +11,31 @@ public class NickHiderConfig extends Config {
     private static final NickHiderConfig INSTANCE = new NickHiderConfig();
 
     private NickHiderConfig() {
-        super(NickHider.MODID + ".json", "/assets/" + NickHider.MODID + "/icon.png", NickHider.NAME, Category.HYPIXEL);
+        super(NickHider.MODID + ".json", "/assets/" + NickHider.MODID + "/oneconfig_icon.svg", NickHider.NAME, Category.HYPIXEL);
     }
 
     public static void register() {
         INSTANCE.preload();
+        migrate();
+    }
+
+    /** Bump when a saved value needs converting; {@link #migrate()} brings old configs up to date once. */
+    private static final int CONFIG_VERSION = 1;
+
+    /** Saved, but not shown in the menu. */
+    @Include
+    public static int configVersion = 0;
+
+    private static void migrate() {
+        if (configVersion >= CONFIG_VERSION) {
+            return;
+        }
+        // 1: the fake name used to default to "You"; it now defaults to empty (your own IGN).
+        if (configVersion < 1 && "You".equals(fakeName)) {
+            fakeName = "";
+        }
+        configVersion = CONFIG_VERSION;
+        INSTANCE.save();
     }
 
     public static void saveConfig() {
@@ -34,11 +54,12 @@ public class NickHiderConfig extends Config {
 
     @Text(
             title = "Fake Name",
-            description = "Shown instead of your name. & colour codes work. Also settable with /nickhider name.",
-            placeholder = "You",
+            description = "Shown instead of your name. & colour codes work. Leave empty to show your own IGN\n" +
+                    "(useful for hiding just your nick). Also settable with /nickhider name.",
+            placeholder = "Your IGN",
             category = "Name"
     )
-    public static String fakeName = "You";
+    public static String fakeName = "";
 
     @Text(
             title = "Also Hide",

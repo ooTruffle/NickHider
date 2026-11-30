@@ -10,6 +10,7 @@ This mod was done by Claude, feel free to pr to clean up the code ^^
 ## Features
 
 - **Fake name** with optional `&` colour codes. Ranks and colours around your name are kept.
+  Leave it empty (the default) to show your own IGN, e.g. to hide only your nick.
 - **Auto-detects your Hypixel `/nick`** from the "You are now nicked as" message or your own tab list entry,
   and remembers it between sessions until your nick is reset.
 - **Also Hide** list for alts or other names.
@@ -28,7 +29,7 @@ Settings are in OneConfig under **Hypixel → Nick Hider**.
 | --- | --- |
 | `/nickhider` | Show the current settings and the commands |
 | `/nickhider toggle` / `on` / `off` | Turn the mod on or off |
-| `/nickhider name <name>` | Set the fake name (`&` colour codes work) |
+| `/nickhider name [name]` | Set the fake name (`&` colour codes work); no name resets it to your IGN |
 | `/nickhider hide <name>` / `unhide <name>` | Add or remove a name from Also Hide |
 | `/nickhider others` | Turn streamer mode on or off |
 | `/nickhider reset` | Forget the detected Hypixel nick |

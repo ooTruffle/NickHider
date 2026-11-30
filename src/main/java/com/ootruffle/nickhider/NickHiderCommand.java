@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
  * <pre>
  * /nickhider                 status and help
  * /nickhider toggle|on|off   turn the mod on or off
- * /nickhider name &lt;name&gt;     set the fake name (&amp; colour codes work)
+ * /nickhider name [name]     set the fake name (&amp; colour codes work); no name = your IGN
  * /nickhider hide &lt;name&gt;     add a name to Also Hide
  * /nickhider unhide &lt;name&gt;   remove a name from Also Hide
  * /nickhider others          turn streamer mode (anonymise other players) on or off
@@ -49,6 +49,10 @@ public final class NickHiderCommand {
                             return 1;
                         }))
                         .then(CommandManager.literal("name")
+                                .executes(ctx -> {
+                                    setName("");
+                                    return 1;
+                                })
                                 .then(CommandManager.INSTANCE.argument("name", StringArgumentType.greedyString())
                                         .executes(ctx -> {
                                             setName(StringArgumentType.getString(ctx, "name"));
@@ -84,12 +88,12 @@ public final class NickHiderCommand {
     }
 
     private static void status() {
-        say("Nick Hider is " + onOff(NickHiderConfig.enabled) + "§7. Fake name: §f" + colour(NickHiderConfig.fakeName));
+        say("Nick Hider is " + onOff(NickHiderConfig.enabled) + "§7. Fake name: " + fakeNameDisplay());
         String nick = NickDetector.nick();
         say("Detected nick: " + (nick != null ? reveal(nick) : "§8none")
                 + "§7. Also hiding: " + (extras().isEmpty() ? "§8nothing" : revealAll(extras())));
         say("Anonymise others: " + onOff(NickHiderConfig.hideOthers));
-        say("§e/nickhider toggle|on|off§7, §ename <name>§7, §ehide|unhide <name>§7, "
+        say("§e/nickhider toggle|on|off§7, §ename [name]§7,§ehide|unhide <name>§7, "
                 + "§eothers§7, §ereset");
     }
 
@@ -101,13 +105,14 @@ public final class NickHiderCommand {
 
     private static void setName(String name) {
         name = name.trim();
-        if (name.isEmpty()) {
-            say("§cGive a name, e.g. /nickhider name You");
-            return;
-        }
         NickHiderConfig.fakeName = name;
         changed();
-        say("Fake name set to §f" + colour(name));
+        say(name.isEmpty() ? "Fake name reset to your IGN." : "Fake name set to §f" + colour(name));
+    }
+
+    private static String fakeNameDisplay() {
+        String name = NickHiderConfig.fakeName;
+        return name == null || name.trim().isEmpty() ? "§8your IGN" : "§f" + colour(name.trim());
     }
 
     private static void hide(String name) {

@@ -135,7 +135,9 @@ public final class NameReplacer {
             return;
         }
 
-        String fake = colour(orDefault(NickHiderConfig.fakeName, "You"));
+        String own = mc.getSession() != null ? mc.getSession().getUsername() : null;
+        // Empty fake name means "your own IGN"; the own-name entry then drops out below, leaving only nicks/extras.
+        String fake = colour(orDefault(NickHiderConfig.fakeName, orDefault(own, "You")));
         Map<String, String> reps = new LinkedHashMap<>();
 
         if (NickHiderConfig.hideOthers) {
@@ -152,7 +154,6 @@ public final class NameReplacer {
         }
 
         // Own names last so they win over an alias for the same name.
-        String own = mc.getSession() != null ? mc.getSession().getUsername() : null;
         addName(reps, own, fake);
         addName(reps, NickDetector.nick(), fake);
         if (NickHiderConfig.extraNames != null) {
